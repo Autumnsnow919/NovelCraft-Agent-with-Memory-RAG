@@ -93,7 +93,5 @@ The AI isn't just a chatbot; it has specialized roles:
 5. **Review**: Check the "Memory" tab to see how the AI tracks your story.
 
 ## License
-CC BY-NC 4.0 (Attribution-NonCommercial 4.0 International)
-This project is licensed for **non-commercial use only**.
-You may modify and distribute the code, but you cannot use it for commercial purposes.
+Apache License 2.0
 
