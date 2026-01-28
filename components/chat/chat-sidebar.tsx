@@ -10,6 +10,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { useTranslation } from "react-i18next";
+
 interface ChatSession {
   id: string;
   title: string;
@@ -25,6 +27,7 @@ interface ChatSidebarProps {
 }
 
 export function ChatSidebar({ activeSessionId, onSelectSession, novelId, refreshKey }: ChatSidebarProps) {
+  const { t } = useTranslation();
   const [sessions, setSessions] = React.useState<ChatSession[]>([]);
 
   const fetchSessions = React.useCallback(async () => {
@@ -86,7 +89,7 @@ export function ChatSidebar({ activeSessionId, onSelectSession, novelId, refresh
                 <DropdownMenuContent align="end" className="w-32">
                   <DropdownMenuItem onClick={(e) => handleDelete(e as any, session.id)} className="text-destructive text-xs">
                     <Trash2 className="h-3 w-3 mr-2" />
-                    Delete
+                    {t('chat.delete')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -94,7 +97,7 @@ export function ChatSidebar({ activeSessionId, onSelectSession, novelId, refresh
           ))}
           {sessions.length === 0 && (
              <div className="text-[10px] text-muted-foreground text-center py-4 italic">
-                No history
+                {t('chat.no_history')}
              </div>
           )}
         </div>

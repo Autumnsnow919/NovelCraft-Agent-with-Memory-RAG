@@ -2,6 +2,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sparkles, Send, GripHorizontal } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface PreviewComposerProps {
   title: string;
@@ -73,7 +74,7 @@ export function PreviewComposer({ title, diffMode, onAccept, onReject, onRefine,
              </div>
              <span className="text-sm font-semibold text-primary flex items-center gap-1 select-none">
                 <Sparkles className="h-4 w-4" />
-                AI Draft
+                {t('agent.ai_draft')}
              </span>
              <span className="text-xs text-muted-foreground border-l pl-2 max-w-[200px] truncate hidden sm:block select-none">
                 {title}
@@ -85,21 +86,21 @@ export function PreviewComposer({ title, diffMode, onAccept, onReject, onRefine,
                 variant={diffMode ? "secondary" : "ghost"} 
                 className="h-8 text-xs px-2 text-muted-foreground"
                 onClick={onToggleDiff}
-                title="Toggle Diff View"
+                title={diffMode ? t('agent.hide_diff') : t('agent.show_diff')}
              >
-                {diffMode ? "Hide Diff" : "Show Diff"}
+                {diffMode ? t('agent.hide_diff') : t('agent.show_diff')}
              </Button>
              <Button size="sm" variant="outline" className="h-8 text-xs px-3" onClick={onReject}>
-                Reject
+                {t('common.reject')}
              </Button>
              <Button size="sm" className="h-8 text-xs bg-green-600 hover:bg-green-700 text-white px-3" onClick={onAccept}>
-                Accept
+                {t('common.accept')}
              </Button>
           </div>
        </div>
        <div className="relative">
           <Input 
-             placeholder="Refine this draft (e.g. 'Make it darker')..." 
+             placeholder={t('agent.refine_placeholder')} 
              className="pr-10 h-10 text-sm bg-muted/50 focus-visible:ring-primary/30"
              onKeyDown={(e) => {
                 if (e.key === 'Enter') {

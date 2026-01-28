@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus, Trash2, Calendar, Clock } from "lucide-react"
+import { useTranslation } from "react-i18next";
 
 interface TimelineEditorProps {
   content: string;
@@ -15,6 +16,7 @@ interface TimelineEditorProps {
 }
 
 export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
+  const { t } = useTranslation();
   const [events, setEvents] = React.useState<TimelineEvent[]>([]);
 
   React.useEffect(() => {
@@ -56,10 +58,10 @@ export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
   return (
     <div className="space-y-4 p-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-medium">Timeline ({events.length})</h3>
+        <h3 className="text-lg font-medium">{t('memory.timeline_title', { count: events.length })}</h3>
         <Button onClick={addEvent} size="sm">
           <Plus className="h-4 w-4 mr-2" />
-          Add Event
+          {t('memory.add_event')}
         </Button>
       </div>
 
@@ -76,7 +78,7 @@ export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
                      <div className="flex gap-4">
                         <div className="space-y-1 flex-1">
                           <Label className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> Timestamp
+                            <Clock className="h-3 w-3" /> {t('memory.timestamp')}
                           </Label>
                           <Input 
                             value={event.timestamp} 
@@ -85,7 +87,7 @@ export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
                           />
                         </div>
                         <div className="space-y-1 w-24">
-                          <Label className="text-xs text-muted-foreground">Chapter</Label>
+                          <Label className="text-xs text-muted-foreground">{t('memory.chapter')}</Label>
                           <Input 
                             type="number"
                             value={event.chapterNo} 
@@ -95,7 +97,7 @@ export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
                         </div>
                      </div>
                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Description</Label>
+                        <Label className="text-xs text-muted-foreground">{t('common.description')}</Label>
                         <Textarea 
                           value={event.description} 
                           onChange={(e) => updateEvent(i, "description", e.target.value)}
@@ -103,7 +105,7 @@ export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
                         />
                      </div>
                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Participants (comma separated)</Label>
+                        <Label className="text-xs text-muted-foreground">{t('memory.participants')}</Label>
                         <Input 
                           value={Array.isArray(event.participants) ? event.participants.join(", ") : event.participants}
                           onChange={(e) => updateEvent(i, "participants", e.target.value.split(",").map(s => s.trim()).filter(Boolean))}

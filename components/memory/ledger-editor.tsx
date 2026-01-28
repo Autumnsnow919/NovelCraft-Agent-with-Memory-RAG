@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Plus, Trash2, CheckCircle2, HelpCircle, XCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { useTranslation } from "react-i18next";
 
 interface LedgerEditorProps {
   content: string;
@@ -17,6 +18,7 @@ interface LedgerEditorProps {
 }
 
 export function LedgerEditor({ content, onChange }: LedgerEditorProps) {
+  const { t } = useTranslation();
   const [items, setItems] = React.useState<LedgerItem[]>([]);
 
   React.useEffect(() => {
@@ -85,9 +87,9 @@ export function LedgerEditor({ content, onChange }: LedgerEditorProps) {
                                <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                               <SelectItem value="planted">Planted</SelectItem>
-                               <SelectItem value="resolved">Resolved</SelectItem>
-                               <SelectItem value="dropped">Dropped</SelectItem>
+                               <SelectItem value="planted">{t('memory.planted')}</SelectItem>
+                               <SelectItem value="resolved">{t('memory.resolved')}</SelectItem>
+                               <SelectItem value="dropped">{t('memory.dropped')}</SelectItem>
                             </SelectContent>
                          </Select>
                        </div>
@@ -95,7 +97,7 @@ export function LedgerEditor({ content, onChange }: LedgerEditorProps) {
                           <Input 
                             value={item.description} 
                             onChange={(e) => updateItem(i, "description", e.target.value)}
-                            placeholder="Description of the mystery or foreshadowing..."
+                            placeholder={t('memory.ledger_placeholder')}
                             className="h-8 font-medium"
                           />
                        </div>
@@ -103,11 +105,11 @@ export function LedgerEditor({ content, onChange }: LedgerEditorProps) {
                     
                     {item.status === 'resolved' && (
                       <div className="space-y-1 bg-muted/30 p-2 rounded-md">
-                        <Label className="text-xs text-muted-foreground">Resolution</Label>
+                        <Label className="text-xs text-muted-foreground">{t('memory.resolution')}</Label>
                         <Textarea 
                           value={item.resolution || ""}
                           onChange={(e) => updateItem(i, "resolution", e.target.value)}
-                          placeholder="How was it resolved?"
+                          placeholder={t('memory.resolution_placeholder')}
                           className="h-20"
                         />
                       </div>

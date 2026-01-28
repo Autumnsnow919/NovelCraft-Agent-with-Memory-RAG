@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus, Trash2, ChevronDown, ChevronRight, GripVertical } from "lucide-react"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { useTranslation } from "react-i18next";
 
 interface Section {
   id: string;
@@ -20,7 +21,8 @@ interface MarkdownEditorProps {
   titlePlaceholder?: string;
 }
 
-export function MarkdownEditor({ content, onChange, titlePlaceholder = "Section Title" }: MarkdownEditorProps) {
+export function MarkdownEditor({ content, onChange, titlePlaceholder }: MarkdownEditorProps) {
+  const { t } = useTranslation();
   const [sections, setSections] = React.useState<Section[]>([]);
   const [preamble, setPreamble] = React.useState("");
   const [mainTitle, setMainTitle] = React.useState("");
@@ -106,7 +108,7 @@ export function MarkdownEditor({ content, onChange, titlePlaceholder = "Section 
   const addSection = () => {
     const newSection: Section = {
       id: `sec_${Date.now()}`,
-      title: "New Section",
+      title: t('memory.new_section'),
       content: "- Item 1"
     };
     const updated = [...sections, newSection];
@@ -115,7 +117,7 @@ export function MarkdownEditor({ content, onChange, titlePlaceholder = "Section 
   };
 
   const removeSection = (index: number) => {
-    if (!confirm("Delete this section?")) return;
+    if (!confirm(t('prompts.delete_section'))) return;
     const updated = sections.filter((_, i) => i !== index);
     setSections(updated);
     onChange(reconstructMarkdown(updated, preamble, mainTitle));
@@ -153,7 +155,7 @@ export function MarkdownEditor({ content, onChange, titlePlaceholder = "Section 
              setMainTitle(e.target.value);
              onChange(reconstructMarkdown(sections, preamble, e.target.value));
           }}
-          placeholder="Document Title"
+          placeholder={titlePlaceholder || t('memory.document_title')}
         />
         {preamble && (
           <Textarea 
@@ -181,7 +183,7 @@ export function MarkdownEditor({ content, onChange, titlePlaceholder = "Section 
 
       <Button onClick={addSection} variant="outline" className="w-full border-dashed">
         <Plus className="h-4 w-4 mr-2" />
-        Add Section
+        {t('memory.add_section')}
       </Button>
     </div>
   );
@@ -196,6 +198,7 @@ function CollapsibleSection({
   onUpdate: (field: keyof Section, val: string) => void,
   onDelete: () => void
 }) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = React.useState(true);
 
   return (
@@ -223,7 +226,7 @@ function CollapsibleSection({
             value={section.content}
             onChange={(e) => onUpdate("content", e.target.value)}
             className="min-h-[150px] font-mono text-sm leading-relaxed"
-            placeholder="Content..."
+            placeholder={t('memory.content')}
           />
         </div>
       </CollapsibleContent>

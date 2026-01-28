@@ -29,7 +29,10 @@ import {
 import { Settings, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
+import { useTranslation } from "react-i18next";
+
 export function SettingsDialog() {
+  const { t } = useTranslation();
   const { setTheme, theme } = useTheme()
   const [activeTab, setActiveTab] = React.useState("ai")
   const [loading, setLoading] = React.useState(false)
@@ -79,9 +82,9 @@ export function SettingsDialog() {
         
         if (!res.ok) throw new Error("Failed to save");
         
-        toast.success("AI Settings saved successfully");
+        toast.success(t('messages.ai_settings_saved'));
     } catch (e) {
-        toast.error("Failed to save settings");
+        toast.error(t('messages.failed_save_settings'));
     } finally {
         setLoading(false);
     }
@@ -96,26 +99,26 @@ export function SettingsDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
+          <DialogTitle>{t('settings.title')}</DialogTitle>
           <DialogDescription>
-            Configure your application preferences.
+            {t('settings.description')}
           </DialogDescription>
         </DialogHeader>
         
         <Tabs defaultValue="ai" className="w-full" onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="ai">AI Model</TabsTrigger>
-            <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="ai">{t('settings.ai_model')}</TabsTrigger>
+            <TabsTrigger value="general">{t('settings.general')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value="ai" className="space-y-4 py-4">
             <div className="space-y-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="provider" className="text-right">Provider</Label>
+                  <Label htmlFor="provider" className="text-right">{t('settings.provider')}</Label>
                   <div className="col-span-3">
                       <Select value={provider} onValueChange={setProvider}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select provider" />
+                          <SelectValue placeholder={t('settings.select_provider')} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="openai">OpenAI</SelectItem>
@@ -129,7 +132,7 @@ export function SettingsDialog() {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="baseUrl" className="text-right">Base URL</Label>
+                  <Label htmlFor="baseUrl" className="text-right">{t('settings.base_url')}</Label>
                   <Input 
                     id="baseUrl" 
                     value={baseUrl} 
@@ -139,7 +142,7 @@ export function SettingsDialog() {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="model" className="text-right">Model Name</Label>
+                  <Label htmlFor="model" className="text-right">{t('settings.model_name')}</Label>
                   <Input 
                     id="model" 
                     value={model} 
@@ -150,14 +153,14 @@ export function SettingsDialog() {
                 </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="apiKey" className="text-right">API Key</Label>
+                  <Label htmlFor="apiKey" className="text-right">{t('settings.api_key')}</Label>
                   <Input 
                     id="apiKey" 
                     type="password"
                     value={apiKey} 
                     onChange={(e) => setApiKey(e.target.value)} 
                     className="col-span-3" 
-                    placeholder="Leave empty to keep existing key"
+                    placeholder={t('settings.api_key_placeholder')}
                   />
                 </div>
             </div>
@@ -165,7 +168,7 @@ export function SettingsDialog() {
             <div className="flex justify-end pt-4">
                 <Button onClick={handleSaveAI} disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Changes
+                    {t('settings.save_changes')}
                 </Button>
             </div>
           </TabsContent>
@@ -173,7 +176,7 @@ export function SettingsDialog() {
           <TabsContent value="general" className="space-y-4 py-4">
             <div className="space-y-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right">Theme</Label>
+                  <Label className="text-right">{t('settings.theme')}</Label>
                   <div className="col-span-3 flex gap-2">
                       <Button 
                         variant={theme === 'light' ? 'default' : 'outline'} 
@@ -200,11 +203,11 @@ export function SettingsDialog() {
                 </div>
                 
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right">Language</Label>
+                  <Label className="text-right">{t('settings.language')}</Label>
                    <div className="col-span-3">
                       <Select defaultValue="en">
                         <SelectTrigger>
-                          <SelectValue placeholder="Select language" />
+                          <SelectValue placeholder={t('settings.select_language')} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="en">English</SelectItem>
@@ -212,9 +215,6 @@ export function SettingsDialog() {
                           <SelectItem value="ja">Japanese (日本語)</SelectItem>
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        * UI translation coming soon. Currently affects AI prompt language.
-                      </p>
                    </div>
                 </div>
             </div>

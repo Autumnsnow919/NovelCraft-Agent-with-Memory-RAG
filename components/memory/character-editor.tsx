@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus, Trash2, User } from "lucide-react"
+import { useTranslation } from "react-i18next";
 
 interface CharacterEditorProps {
   content: string;
@@ -15,6 +16,7 @@ interface CharacterEditorProps {
 }
 
 export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
+  const { t } = useTranslation();
   const [characters, setCharacters] = React.useState<Character[]>([]);
 
   React.useEffect(() => {
@@ -68,8 +70,8 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
   const addCharacter = () => {
     const newChar: Character = {
       id: `char_${Date.now()}`,
-      name: "New Character",
-      status: "Active",
+      name: t('memory.new_character'),
+      status: t('memory.active'),
       traits: [],
       relationships: []
     };
@@ -87,10 +89,10 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
   return (
     <div className="space-y-4 p-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-medium">Characters ({characters.length})</h3>
+        <h3 className="text-lg font-medium">{t('memory.characters_title', { count: characters.length })}</h3>
         <Button onClick={addCharacter} size="sm">
           <Plus className="h-4 w-4 mr-2" />
-          Add Character
+          {t('memory.add_character')}
         </Button>
       </div>
 
@@ -101,7 +103,7 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
               <div className="flex justify-between items-start">
                 <CardTitle className="text-base font-bold flex items-center gap-2">
                   <User className="h-4 w-4" />
-                  {char.name || "Unnamed"}
+                  {char.name || t('memory.unnamed')}
                 </CardTitle>
                 <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeCharacter(i)}>
                   <Trash2 className="h-3 w-3" />
@@ -111,14 +113,14 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <Label>Name</Label>
+                  <Label>{t('common.name')}</Label>
                   <Input 
                     value={char.name} 
                     onChange={(e) => updateCharacter(i, "name", e.target.value)} 
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label>ID</Label>
+                  <Label>{t('common.id')}</Label>
                   <Input 
                     value={char.id} 
                     onChange={(e) => updateCharacter(i, "id", e.target.value)} 
@@ -127,7 +129,7 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
               </div>
 
               <div className="space-y-1">
-                <Label>Status</Label>
+                <Label>{t('common.status')}</Label>
                 <Input 
                   value={char.status || ""} 
                   onChange={(e) => updateCharacter(i, "status", e.target.value)} 
@@ -136,9 +138,9 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label>Traits</Label>
+                  <Label>{t('memory.traits')}</Label>
                   <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => addTrait(i)}>
-                    <Plus className="h-3 w-3 mr-1" /> Add
+                    <Plus className="h-3 w-3 mr-1" /> {t('common.add')}
                   </Button>
                 </div>
                 {Array.isArray(char.traits) ? (
@@ -158,7 +160,7 @@ export function CharacterEditor({ content, onChange }: CharacterEditorProps) {
                   <Textarea 
                      value={String(char.traits || "")}
                      onChange={(e) => updateCharacter(i, "traits", e.target.value.split('\n'))}
-                     placeholder="Legacy string format detected. Edit here or convert."
+                     placeholder={t('memory.legacy_format')}
                   />
                 )}
               </div>

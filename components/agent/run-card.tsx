@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Sparkles, Clock, Copy, Check, GitCommit, Play, Ban, Split, Brain, ChevronRight, ChevronDown, Wrench, Lightbulb } from "lucide-react"
 import { PatchResult } from "@/types/editor"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { useTranslation } from "react-i18next";
 
 interface RunCardProps {
   content: string;
@@ -24,6 +25,7 @@ interface RunCardProps {
 }
 
 export function RunCard({ content, skill, model, latency, isStreaming, patches, data, router, onApplyPatches, onApplyChapter, onPreviewChapter }: RunCardProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
   const [applied, setApplied] = React.useState(false);
   const [rejected, setRejected] = React.useState(false);
@@ -169,7 +171,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
             ) : (
               <Badge variant="outline" className="text-xs font-mono flex items-center gap-1 text-muted-foreground">
                 <Brain className="h-3 w-3" />
-                General Chat
+                {t('agent.general_chat')}
               </Badge>
             )}
             {model && (
@@ -193,7 +195,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
         <div className="flex items-start gap-2 text-[10px] text-muted-foreground bg-background/50 p-1.5 rounded border border-dashed mx-3 mb-2">
           <Brain className="h-3 w-3 mt-0.5 shrink-0 text-primary" />
           <div>
-            <span className="font-semibold">Router:</span> {router.rationale}
+            <span className="font-semibold">{t('agent.router')}:</span> {router.rationale}
             {router.confidence && <span className="ml-1 opacity-70">(Conf: {parseFloat(router.confidence).toFixed(2)})</span>}
           </div>
           <div className="ml-auto text-[9px] opacity-40 font-mono self-start">
@@ -213,7 +215,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                   <Button variant="ghost" size="sm" className="w-full justify-start h-8 text-xs text-muted-foreground hover:text-primary">
                     {thinkingOpen ? <ChevronDown className="h-3 w-3 mr-2" /> : <ChevronRight className="h-3 w-3 mr-2" />}
                     <Lightbulb className="h-3 w-3 mr-2" />
-                    Thinking Process
+                    {t('agent.thinking_process')}
                     {segment.isOpen && <span className="ml-2 animate-pulse text-primary">●</span>}
                   </Button>
                 </CollapsibleTrigger>
@@ -243,8 +245,8 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                           <>
                             <div className="flex items-center gap-2 mb-2 text-blue-400 border-b border-slate-800 pb-2">
                                <Wrench className="h-3 w-3" />
-                               <span className="font-bold">Tool Execution</span>
-                               {segment.isOpen && <span className="ml-auto animate-pulse">Running...</span>}
+                               <span className="font-bold">{t('agent.tool_execution')}</span>
+                               {segment.isOpen && <span className="ml-auto animate-pulse">{t('agent.running')}</span>}
                             </div>
                             <pre className="overflow-x-auto text-blue-100/90 whitespace-pre-wrap">{segment.content}</pre>
                           </>
@@ -256,10 +258,10 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                            <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-1">
                               <div className="flex items-center gap-2">
                                 <Wrench className="h-3 w-3 text-purple-400" />
-                                <span className="text-purple-400 font-semibold">Function:</span>
+                                <span className="text-purple-400 font-semibold">{t('agent.function')}:</span>
                                 <span className="text-green-300 font-bold">{toolName}</span>
                               </div>
-                              {segment.isOpen && <span className="text-[10px] animate-pulse text-blue-400">Running...</span>}
+                              {segment.isOpen && <span className="text-[10px] animate-pulse text-blue-400">{t('agent.running')}</span>}
                            </div>
                            
                            {/* SPECIAL RENDER FOR PREVIEW_CHAPTER */}
@@ -267,23 +269,23 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                              <div className="bg-background border border-border rounded-md p-3 mt-2">
                                <div className="flex items-center gap-2 mb-2 text-primary font-bold">
                                  <Sparkles className="h-4 w-4" />
-                                 New Chapter Proposal
+                                 {t('agent.new_chapter_proposal')}
                                </div>
                                
                                {autoPreviewed ? (
                                   <div className="flex flex-col gap-2">
                                       <div className="text-xs text-muted-foreground italic flex items-center gap-2 bg-muted/30 p-2 rounded border border-primary/20">
                                          <Lightbulb className="h-3 w-3 text-primary" />
-                                         Draft loaded in Editor. Review and Accept/Reject there.
+                                         {t('agent.draft_loaded')}
                                       </div>
                                       <Button size="sm" variant="ghost" className="h-6 text-[10px] self-start" onClick={() => onPreviewChapter && onPreviewChapter(args.title, args.content)}>
-                                         Re-open Preview
+                                         {t('agent.reopen_preview')}
                                       </Button>
                                   </div>
                                ) : (
                                <>
                                <div className="text-sm font-semibold mb-1 text-foreground">
-                                 Title: {args.title}
+                                 {t('agent.title_label')}: {args.title}
                                </div>
                                <div className="max-h-[300px] overflow-y-auto bg-muted/30 p-2 rounded text-xs text-muted-foreground whitespace-pre-wrap font-mono mb-3">
                                  {args.content}
@@ -303,7 +305,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                                    disabled={applied}
                                  >
                                    <Check className="h-3 w-3 mr-2" />
-                                   {applied ? "Created" : "Approve & Create"}
+                                   {applied ? t('agent.created') : t('agent.approve_create')}
                                  </Button>
                                  <Button 
                                    size="sm" 
@@ -313,14 +315,14 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                                    disabled={applied || rejected}
                                  >
                                    <Ban className="h-3 w-3 mr-2" />
-                                   Reject
+                                   {t('common.reject')}
                                  </Button>
                                </div>
                                {rejected && (
                                  <div className="flex flex-col gap-2 mt-2">
-                                    <div className="text-xs text-destructive text-center font-medium bg-destructive/10 p-1 rounded">Proposal Rejected</div>
+                                    <div className="text-xs text-destructive text-center font-medium bg-destructive/10 p-1 rounded">{t('agent.proposal_rejected')}</div>
                                     <div className="text-[10px] text-muted-foreground text-center">
-                                       (You can still approve it by clicking "Approve & Create" if you change your mind)
+                                       {t('agent.proposal_rejected_hint')}
                                     </div>
                                  </div>
                                )}
@@ -334,7 +336,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                                      <span className="text-slate-500 font-semibold mb-0.5">{key}:</span>
                                      <div className="text-slate-300 whitespace-pre-wrap bg-slate-900/50 p-2 rounded border border-slate-800/50">
                                        {typeof value === 'string' && value.length > 200 
-                                         ? value.substring(0, 200) + '... (truncated)' 
+                                         ? value.substring(0, 200) + t('agent.truncated') 
                                          : typeof value === 'object' 
                                             ? JSON.stringify(value, null, 2)
                                             : String(value)}
@@ -350,8 +352,8 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
                       <>
                         <div className="flex items-center gap-2 mb-2 text-blue-400 border-b border-slate-800 pb-2">
                            <Wrench className="h-3 w-3" />
-                           <span className="font-bold">Tool Execution</span>
-                           {segment.isOpen && <span className="ml-auto animate-pulse">Running...</span>}
+                           <span className="font-bold">{t('agent.tool_execution')}</span>
+                           {segment.isOpen && <span className="ml-auto animate-pulse">{t('agent.running')}</span>}
                         </div>
                         <pre className="overflow-x-auto text-blue-100/90 whitespace-pre-wrap">{segment.content}</pre>
                       </>
@@ -440,7 +442,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
           <div className="w-full bg-background border rounded-md p-2 text-xs font-mono">
              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
                <GitCommit className="h-3 w-3" />
-               <span>Suggested Changes</span>
+               <span>{t('agent.suggested_changes')}</span>
              </div>
              {patches.explain && patches.explain.length > 0 && (
                <ul className="list-disc list-inside mb-2 text-muted-foreground">
@@ -450,17 +452,17 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
              {patches.preview ? (
                <div className="grid grid-cols-2 gap-2 max-h-[240px] overflow-y-auto">
                  <div className="bg-red-500/10 p-2 rounded">
-                   <div className="text-[10px] opacity-50 mb-1 font-bold">BEFORE</div>
+                   <div className="text-[10px] opacity-50 mb-1 font-bold">{t('agent.before')}</div>
                    <div className="text-red-700 dark:text-red-300 whitespace-pre-wrap">{patches.preview.before_excerpt}</div>
                  </div>
                  <div className="bg-green-500/10 p-2 rounded">
-                   <div className="text-[10px] opacity-50 mb-1 font-bold">AFTER</div>
+                   <div className="text-[10px] opacity-50 mb-1 font-bold">{t('agent.after')}</div>
                    <div className="text-green-700 dark:text-green-300 whitespace-pre-wrap">{patches.preview.after_excerpt}</div>
                  </div>
                </div>
              ) : (
                <div className="text-muted-foreground italic">
-                 {patches.patches.length} patch(es) ready to apply.
+                 {patches.patches.length} {t('agent.patches_ready')}
                </div>
              )}
           </div>
@@ -469,17 +471,17 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
             <Button size="sm" className="flex-1" onClick={handleApply} disabled={applied}>
               {applied ? (
                 <>
-                  <Check className="mr-2 h-3 w-3" /> Applied
+                  <Check className="mr-2 h-3 w-3" /> {t('agent.applied')}
                 </>
               ) : (
                 <>
-                  <Play className="mr-2 h-3 w-3" /> Apply to Editor
+                  <Play className="mr-2 h-3 w-3" /> {t('agent.apply_to_editor')}
                 </>
               )}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setRejected(true)}>
               <Ban className="mr-2 h-3 w-3" />
-              Reject
+              {t('common.reject')}
             </Button>
           </div>
         </CardFooter>
@@ -491,7 +493,7 @@ export function RunCard({ content, skill, model, latency, isStreaming, patches, 
           className="px-3 py-1 bg-muted/50 text-[10px] text-muted-foreground text-center cursor-pointer hover:bg-muted"
           onClick={() => setShowRaw(!showRaw)}
         >
-          {showRaw ? "Hide Raw Output" : "Show Raw Output"}
+          {showRaw ? t('agent.hide_raw') : t('agent.show_raw')}
         </div>
       )}
     </Card>

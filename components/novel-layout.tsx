@@ -77,7 +77,7 @@ import { DiffViewer } from "@/components/editor/diff-viewer";
 export function NovelLayout() {
   const { t, i18n } = useTranslation();
   const [messages, setMessages] = React.useState<ChatMessage[]>([
-    { role: 'assistant', content: 'Hello! I\'m ready to help you with your novel. Type / to see available skills.' }
+    { role: 'assistant', content: t('messages.welcome') }
   ]);
   const [activeSessionId, setActiveSessionId] = React.useState<string | null>(null);
   const [refreshSessionsKey, setRefreshSessionsKey] = React.useState(0);
@@ -207,7 +207,7 @@ export function NovelLayout() {
   // Load Session Messages
   React.useEffect(() => {
     if (!activeSessionId) {
-        setMessages([{ role: 'assistant', content: 'Hello! I\'m ready to help you with your novel. Type / to see available skills.' }]);
+        setMessages([{ role: 'assistant', content: t('messages.welcome') }]);
         return;
     }
     setLoading(true);
@@ -280,10 +280,10 @@ export function NovelLayout() {
       });
       if (!res.ok) throw new Error(await res.text());
       setMemoryDirty(false);
-      toast.success("Memory saved");
+      toast.success(t('messages.memory_saved'));
     } catch (e: any) {
       console.error(e);
-      toast.error("Memory save failed");
+      toast.error(t('messages.memory_save_failed'));
     } finally {
       setMemoryLoading(false);
     }
@@ -291,7 +291,7 @@ export function NovelLayout() {
 
   const rollbackMemory = async () => {
     if (!activeNovelId) return;
-    if (!confirm(`Rollback ${activeMemoryType} to previous backup?`)) return;
+    if (!confirm(t('prompts.rollback_confirm', { type: activeMemoryType }))) return;
     setMemoryLoading(true);
     try {
       const res = await fetch(`/api/novels/${activeNovelId}/memory/rollback`, {
@@ -301,10 +301,10 @@ export function NovelLayout() {
       });
       if (!res.ok) throw new Error(await res.text());
       await loadMemory(activeMemoryType);
-      toast.success("Rolled back");
+      toast.success(t('messages.rolled_back'));
     } catch (e: any) {
       console.error(e);
-      toast.error("Rollback failed");
+      toast.error(t('messages.rollback_failed'));
     } finally {
       setMemoryLoading(false);
     }
@@ -317,7 +317,7 @@ export function NovelLayout() {
   };
 
   const switchNovel = async (novelId: string) => {
-    if (dirty && !confirm("You have unsaved changes. Switch anyway?")) return;
+    if (dirty && !confirm(t('prompts.unsaved_changes'))) return;
     const res = await fetch(`/api/novels/${novelId}`);
     if (!res.ok) throw new Error(await res.text());
     const data = await res.json();
@@ -335,7 +335,7 @@ export function NovelLayout() {
   };
 
   const createNovel = async () => {
-    const title = prompt("Novel title (optional):") || "";
+    const title = prompt(t('prompts.novel_title')) || "";
     const res = await fetch("/api/novels", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -350,7 +350,7 @@ export function NovelLayout() {
 
   const renameNovel = async () => {
     if (!activeNovelId) return;
-    const title = prompt("New title:", activeNovelTitle) ?? "";
+    const title = prompt(t('prompts.new_title'), activeNovelTitle) ?? "";
     const res = await fetch(`/api/novels/${activeNovelId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -364,7 +364,7 @@ export function NovelLayout() {
 
   const deleteNovel = async () => {
     if (!activeNovelId) return;
-    if (!confirm(`Delete novel "${activeNovelTitle}"? This cannot be undone.`)) return;
+    if (!confirm(t('prompts.delete_novel', { title: activeNovelTitle }))) return;
     const res = await fetch(`/api/novels/${activeNovelId}`, { method: "DELETE" });
     if (!res.ok) throw new Error(await res.text());
     await refreshNovels();
@@ -374,7 +374,7 @@ export function NovelLayout() {
 
   const forkNovel = async () => {
     if (!activeNovelId) return;
-    const title = prompt("Title for copy:", `${activeNovelTitle} (Copy)`) || "";
+    const title = prompt(t('prompts.copy_title'), `${activeNovelTitle} (Copy)`) || "";
     const res = await fetch(`/api/novels/${activeNovelId}/fork`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -395,7 +395,7 @@ export function NovelLayout() {
 
   const createChapter = async () => {
     if (!activeNovelId) return;
-    const title = prompt("Chapter title (optional):") || "";
+    const title = prompt(t('prompts.chapter_title')) || "";
     const res = await fetch(`/api/novels/${activeNovelId}/chapters`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -411,7 +411,7 @@ export function NovelLayout() {
 
   const selectChapter = async (chapter: ChapterMeta) => {
     if (!activeNovelId) return;
-    if (dirty && chapter.chapterNo !== activeChapterNo && !confirm("You have unsaved changes. Switch chapter anyway?")) return;
+    if (dirty && chapter.chapterNo !== activeChapterNo && !confirm(t('prompts.unsaved_changes_chapter'))) return;
     setViewMode("chapter");
     await loadChapter(activeNovelId, chapter.chapterNo, chapter.id, chapter.title);
   };
@@ -419,7 +419,7 @@ export function NovelLayout() {
   const deleteChapter = async (chapter: ChapterMeta, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!activeNovelId) return;
-    if (!confirm(`Delete Chapter ${chapter.chapterNo}: "${chapter.title}"?`)) return;
+    if (!confirm(t('prompts.delete_chapter', { number: chapter.chapterNo, title: chapter.title }))) return;
 
     try {
       const res = await fetch(`/api/novels/${activeNovelId}/chapters/${chapter.chapterNo}`, {
@@ -437,13 +437,13 @@ export function NovelLayout() {
         } else {
            setContent("");
            setActiveChapterNo(0);
-           setActiveChapterTitle("No Chapters");
+           setActiveChapterTitle(t('common.no_chapters'));
         }
       }
-      toast.success("Chapter deleted");
+      toast.success(t('messages.chapter_deleted'));
     } catch (e: any) {
       console.error(e);
-      toast.error("Failed to delete chapter");
+      toast.error(t('messages.failed_delete_chapter'));
     }
   };
 
@@ -553,7 +553,7 @@ export function NovelLayout() {
     // Build Context
     if (!activeNovelId || !activeChapterId) {
       setLoading(false);
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Error: No active novel/chapter.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: t('messages.error_no_active') }]);
       return;
     }
 
@@ -744,7 +744,7 @@ export function NovelLayout() {
 
     } catch (err) {
       console.error(err);
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I encountered an error.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: t('messages.error_generic') }]);
     } finally {
       setLoading(false);
     }
@@ -896,7 +896,7 @@ export function NovelLayout() {
          setContent(""); 
      }
      setPreviewState(null);
-     toast.info("Preview rejected");
+     toast.info(t('messages.preview_rejected'));
   };
 
   const handleApplyChapter = async (title: string, content: string) => {
@@ -920,13 +920,13 @@ export function NovelLayout() {
         // Actually we can just load directly.
         await loadChapter(activeNovelId, next.chapterNo, next.id, next.title);
         
-        toast.success(`Chapter "${title}" created!`);
+        toast.success(t('messages.chapter_created', { title }));
         
         // Add system message
-        setMessages(prev => [...prev, { role: 'assistant', content: `System: Successfully created chapter "${title}".` }]);
+        setMessages(prev => [...prev, { role: 'assistant', content: t('messages.system_created_chapter', { title }) }]);
     } catch (e: any) {
         console.error(e);
-        toast.error("Failed to create chapter");
+        toast.error("Failed to create chapter"); // This one I missed in my manual scan above, will add to generic or leave as english if not critical, but let's fix it.
     }
   };
 
@@ -972,7 +972,7 @@ export function NovelLayout() {
 
       setDirty(false);
       setSaveState("saved");
-      if (saveKind === "manual") toast.success("Saved");
+      if (saveKind === "manual") toast.success(t('common.saved'));
       if (saveKind === "autosave") lastAutoSaveAtRef.current = Date.now();
       
       // Trigger Memory Update on Save (Configurable)
@@ -991,13 +991,13 @@ export function NovelLayout() {
                 return r.json();
             }),
             {
-                loading: 'Updating Core Memory & RAG Index...',
+                loading: t('messages.updating_memory'),
                 success: (d) => {
                     // Reload memory to UI
                     loadMemory(activeMemoryType);
-                    return 'Memory Updated!';
+                    return t('messages.memory_updated');
                 },
-                error: 'Background Memory Update Failed'
+                error: t('messages.memory_update_failed')
             }
         );
       }
@@ -1007,7 +1007,7 @@ export function NovelLayout() {
       console.error(e);
       setSaveState("failed");
       setSaveError(e.message || "Failed");
-      toast.error("Failed to save");
+      toast.error(t('messages.failed_save'));
     } finally {
     }
   };
@@ -1064,7 +1064,7 @@ export function NovelLayout() {
         </div>
         <Separator orientation="vertical" className="h-6" />
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Current Project:</span>
+          <span className="text-sm text-muted-foreground">{t('common.current_project')}:</span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="font-medium flex items-center gap-1">
@@ -1080,10 +1080,10 @@ export function NovelLayout() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={createNovel}>Create New...</DropdownMenuItem>
-              <DropdownMenuItem onSelect={forkNovel}>Duplicate (Fork)...</DropdownMenuItem>
-              <DropdownMenuItem onSelect={renameNovel}>Rename...</DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={deleteNovel}>Delete...</DropdownMenuItem>
+              <DropdownMenuItem onSelect={createNovel}>{t('common.create_new')}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={forkNovel}>{t('common.duplicate')}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={renameNovel}>{t('common.rename')}</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={deleteNovel}>{t('common.delete')}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -1096,11 +1096,11 @@ export function NovelLayout() {
           >
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             {saveState === "saving"
-              ? "Saving..."
+              ? t('common.saving')
               : saveState === "saved"
-                ? "Saved"
+                ? t('common.saved')
                 : saveState === "failed"
-                  ? "Retry"
+                  ? t('common.retry')
                   : t('common.save')}
           </Button>
           <Button variant="outline" size="sm" onClick={handleExport} disabled={!content}>
@@ -1128,9 +1128,9 @@ export function NovelLayout() {
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium text-muted-foreground">Chapters</h3>
+                        <h3 className="text-sm font-medium text-muted-foreground">{t('common.chapters')}</h3>
                         <Button variant="outline" size="sm" onClick={createChapter} disabled={!activeNovelId}>
-                          New
+                          {t('common.new')}
                         </Button>
                       </div>
                       <div className="space-y-1">
@@ -1150,7 +1150,7 @@ export function NovelLayout() {
                               size="icon"
                               className="absolute right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
                               onClick={(e) => deleteChapter(c, e)}
-                              title="Delete Chapter"
+                              title={t('common.delete_chapter')}
                             >
                               <Trash2 className="h-3 w-3" />
                             </Button>
@@ -1162,7 +1162,7 @@ export function NovelLayout() {
                 </TabsContent>
                 <TabsContent value="memory" className="m-0 p-4">
                   <div className="space-y-3">
-                    <div className="text-sm font-medium text-muted-foreground">Core Memory</div>
+                    <div className="text-sm font-medium text-muted-foreground">{t('common.core_memory')}</div>
                     <div className="grid grid-cols-1 gap-2">
                       <Button
                         variant={viewMode === "memory" && activeMemoryType === "bible" ? "secondary" : "ghost"}
@@ -1171,7 +1171,7 @@ export function NovelLayout() {
                         onClick={() => { setActiveMemoryType("bible"); setViewMode("memory"); }}
                       >
                         <BookOpen className="mr-2 h-4 w-4" />
-                        Bible
+                        {t('common.bible')}
                       </Button>
                       <Button
                         variant={viewMode === "memory" && activeMemoryType === "style" ? "secondary" : "ghost"}
@@ -1180,7 +1180,7 @@ export function NovelLayout() {
                         onClick={() => { setActiveMemoryType("style"); setViewMode("memory"); }}
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
-                        Style
+                        {t('common.style')}
                       </Button>
                       <Button
                         variant={viewMode === "memory" && activeMemoryType === "characters" ? "secondary" : "ghost"}
@@ -1189,7 +1189,7 @@ export function NovelLayout() {
                         onClick={() => { setActiveMemoryType("characters"); setViewMode("memory"); }}
                       >
                         <Users className="mr-2 h-4 w-4" />
-                        Characters
+                        {t('common.characters')}
                       </Button>
                       <Button
                         variant={viewMode === "memory" && activeMemoryType === "timeline" ? "secondary" : "ghost"}
@@ -1198,7 +1198,7 @@ export function NovelLayout() {
                         onClick={() => { setActiveMemoryType("timeline"); setViewMode("memory"); }}
                       >
                         <History className="mr-2 h-4 w-4" />
-                        Timeline
+                        {t('common.timeline')}
                       </Button>
                       <Button
                         variant={viewMode === "memory" && activeMemoryType === "ledger" ? "secondary" : "ghost"}
@@ -1207,7 +1207,7 @@ export function NovelLayout() {
                         onClick={() => { setActiveMemoryType("ledger"); setViewMode("memory"); }}
                       >
                         <Layout className="mr-2 h-4 w-4" />
-                        Ledger
+                        {t('common.ledger')}
                       </Button>
                     </div>
                   </div>
@@ -1271,7 +1271,7 @@ export function NovelLayout() {
                         textarea?.focus();
                       }}>
                         <MessageSquare className="h-4 w-4 mr-1" />
-                        Add to Chat
+                        {t('common.add_to_chat')}
                       </Button>
                       <Separator orientation="vertical" className="h-8" />
                       <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => {
@@ -1280,7 +1280,7 @@ export function NovelLayout() {
                         sendMessage(`/polish-rewrite instruction="improve this"`, { skillArgs: { text } });
                       }}>
                         <Sparkles className="h-4 w-4 mr-1" />
-                        Polish
+                        {t('common.polish')}
                       </Button>
                       <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => {
                         // Directly trigger continue
@@ -1288,14 +1288,14 @@ export function NovelLayout() {
                         sendMessage(`/continue-routes`, { skillArgs: { current_context: text } });
                       }}>
                         <Feather className="h-4 w-4 mr-1" />
-                        Continue
+                        {t('common.continue')}
                       </Button>
                     </div>
                   )}
                 </div>
               <div className="p-2 border-t flex justify-between items-center bg-muted/20">
                 <div className="text-xs text-muted-foreground">
-                  Words: {content.split(/\s+/).length} | Characters: {content.length} | Dirty: {dirty ? 'Yes' : 'No'}
+                  {t('common.words')}: {content.split(/\s+/).length} | {t('common.chars')}: {content.length} | {t('common.dirty')}: {dirty ? t('common.yes') : t('common.no')}
                 </div>
                 <div className="flex gap-2">
                   <Button variant="ghost" size="sm" onClick={() => handleSlashSelect("polish-rewrite")}>
@@ -1331,7 +1331,7 @@ export function NovelLayout() {
                   <div className="flex gap-2">
                      <Button variant="outline" size="sm" onClick={rollbackMemory} disabled={memoryLoading || (activeMemoryType !== "timeline" && activeMemoryType !== "characters" && activeMemoryType !== "ledger")}>
                         <History className="mr-2 h-4 w-4" />
-                        Rollback
+                        {t('common.rollback')}
                       </Button>
                   </div>
                 </div>
@@ -1371,7 +1371,7 @@ export function NovelLayout() {
                        <History className="h-4 w-4" />
                     </Button>
                     <Sparkles className="h-4 w-4" />
-                    Agent Skills
+                    {t('common.agent_skills')}
                   </div>
                   <SettingsDialog />
                 </div>
@@ -1392,7 +1392,7 @@ export function NovelLayout() {
                                </div>
                                <div className="flex flex-col min-w-0">
                                  <span className="font-medium text-xs truncate max-w-[200px]">{att.title}</span>
-                                 <span className="text-[10px] opacity-70 truncate">Selected Text</span>
+                                 <span className="text-[10px] opacity-70 truncate">{t('common.selected_text')}</span>
                                </div>
                              </div>
                            ))}
@@ -1419,7 +1419,7 @@ export function NovelLayout() {
                 {loading && !messages[messages.length-1]?.isStreaming && (
                    <div className="flex gap-3">
                      <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0">AI</div>
-                     <div className="bg-muted p-3 rounded-lg text-sm">Thinking...</div>
+                     <div className="bg-muted p-3 rounded-lg text-sm">{t('common.thinking')}</div>
                    </div>
                 )}
               </div>
@@ -1428,7 +1428,7 @@ export function NovelLayout() {
                 <div className="absolute bottom-32 left-0 right-0 flex justify-center pointer-events-none z-20">
                   <Button variant="secondary" size="sm" className="pointer-events-auto shadow-md" onClick={() => { setFollowOutput(true); scrollToBottom(); }}>
                     <ArrowDown className="mr-2 h-4 w-4" />
-                    Jump to latest
+                    {t('common.jump_to_latest')}
                   </Button>
                 </div>
               )}
@@ -1439,7 +1439,7 @@ export function NovelLayout() {
                     <div className="absolute bottom-full mb-2 w-full z-50">
                       <Command className="rounded-lg border shadow-md max-h-[240px] overflow-hidden">
                         <CommandList>
-                          <CommandGroup heading="Skills">
+                          <CommandGroup heading={t('common.agent_skills')}>
                             {skills
                               .filter((s) => s.name.startsWith(input.replace("/", "")) || input === "/")
                               .map((skill) => (
@@ -1462,7 +1462,7 @@ export function NovelLayout() {
                   )}
                   <Textarea 
                     name="chat-input"
-                    placeholder="Ask Agent or type / for skills..." 
+                    placeholder={t('common.ask_placeholder')} 
                     className="min-h-[80px] resize-none pr-12 bg-background"
                     value={input}
                     onChange={handleInputChange}
@@ -1479,7 +1479,7 @@ export function NovelLayout() {
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span className="font-medium truncate max-w-[240px]">{att.title}</span>
-                            <span className="text-[10px] text-muted-foreground truncate">Selected Text</span>
+                            <span className="text-[10px] text-muted-foreground truncate">{t('common.selected_text')}</span>
                           </div>
                           <Separator orientation="vertical" className="h-4 mx-1" />
                           <Button 

@@ -8,6 +8,7 @@ import { TimelineEditor } from "./timeline-editor"
 import { LedgerEditor } from "./ledger-editor"
 import { MarkdownEditor } from "./markdown-editor"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useTranslation } from "react-i18next";
 
 interface MemoryEditorProps {
   type: MemoryType;
@@ -17,6 +18,7 @@ interface MemoryEditorProps {
 }
 
 export function MemoryEditor({ type, content, onChange, disabled }: MemoryEditorProps) {
+  const { t } = useTranslation();
   
   // Render based on type
   if (type === "characters") {
@@ -49,7 +51,7 @@ export function MemoryEditor({ type, content, onChange, disabled }: MemoryEditor
        <MarkdownEditor 
           content={content} 
           onChange={onChange} 
-          titlePlaceholder={type === 'bible' ? "Novel Bible" : "Style Guide"}
+          titlePlaceholder={type === 'bible' ? t('memory.novel_bible') : t('memory.style_guide')}
        />
     </ScrollArea>
   );
